@@ -1,0 +1,35 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Lifer collection</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='5' fill='%231d3f8a'/%3E%3Crect x='6' y='6' width='9' height='9' fill='%23fff'/%3E%3Crect x='17' y='6' width='9' height='9' fill='%23f5c400'/%3E%3Crect x='6' y='17' width='9' height='9' fill='%23fff'/%3E%3Crect x='18' y='18' width='7' height='7' fill='none' stroke='%23fff' stroke-width='2'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.css" integrity="sha384-sHL9NAb7lN7rfvG5lfHpm643Xkcjzp4jFvuavGOndn6pjVqS6ny56CAt3nsEVT4H" crossorigin="anonymous">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/MarkerCluster.css" integrity="sha384-pmjIAcz2bAn0xukfxADbZIb3t8oRT9Sv0rvO+BR5Csr6Dhqq+nZs59P0pPKQJkEV" crossorigin="anonymous">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <a class="brand" href="#collection">Lifer collection</a>
+  <nav aria-label="Main">
+    <a href="#collection" data-tab="collection">Collection</a>
+    <a href="#map" data-tab="map">Map</a>
+    <a href="#nearby" data-tab="nearby">Nearby notes <b id="todoBadge" hidden></b></a>
+    <a href="#taiwan" data-tab="taiwan">Taiwan checklist</a>
+  </nav>
+</header>
+<div id="status" class="status" role="status" hidden></div>
+<main id="view"></main>
+<footer class="foot">
+  <span id="syncInfo"></span>
+  <button type="button" class="link" data-act="refresh">Reload everything from iNaturalist</button>
+  <span>Data and photos: <a href="https://www.inaturalist.org" target="_blank" rel="noopener">iNaturalist</a> and its contributors</span>
+</footer>
+<dialog id="sheet" aria-label="Species details"></dialog>
+<script src="https://cdn.jsdelivr.net/npm/leaflet@1.9.4/dist/leaflet.js" integrity="sha384-cxOPjt7s7Iz04uaHJceBmS+qpjv2JkIHNVcuOrM+YHwZOmJGBXI00mdUXEq65HTH" crossorigin="anonymous"></script>
+<script src="https://cdn.jsdelivr.net/npm/leaflet.markercluster@1.5.3/dist/leaflet.markercluster.js" integrity="sha384-eXVCORTRlv4FUUgS/xmOyr66XBVraen8ATNLMESp92FKXLAMiKkerixTiBvXriZr" crossorigin="anonymous"></script>
+<script src="counties.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
