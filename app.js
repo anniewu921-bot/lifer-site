@@ -7,7 +7,8 @@ const CONFIG = {
 };
 
 /* Animal groups. `is`: scientific names that put a species in the group, `not`: names that keep it out.
-   A species goes to the first group that fits, so keep specific groups above general ones. */
+   A species goes to the first group that fits, so keep specific groups above general ones.
+   Animals that fit no group (worms, sea stars, corals and so on) are left off the site. */
 const GROUPS = [
   { key: 'birds', en: 'Birds', zh: '鳥類', is: 'Aves', by: 'order' },
   { key: 'mammals', en: 'Mammals', zh: '哺乳類', is: 'Mammalia', by: 'order' },
@@ -18,20 +19,55 @@ const GROUPS = [
   { key: 'turtles', en: 'Turtles', zh: '龜鱉', is: 'Testudines', by: 'family' },
   { key: 'fish', en: 'Ray-finned fishes', zh: '魚類', is: 'Actinopterygii', by: 'order' },
   { key: 'butterflies', en: 'Butterflies', zh: '蝴蝶', is: 'Papilionoidea', by: 'family' },
-  { key: 'moths', en: 'Moths', zh: '蛾類', is: 'Lepidoptera', not: ['Papilionoidea'], by: 'family' },
   { key: 'dragonflies', en: 'Dragonflies and damselflies', zh: '蜻蛉', is: 'Odonata', by: 'family' },
-  { key: 'beetles', en: 'Beetles', zh: '甲蟲', is: 'Coleoptera', by: 'family' },
-  { key: 'bugs', en: 'Cicadas and true bugs', zh: '半翅目', is: 'Hemiptera', by: 'family' },
-  { key: 'wasps', en: 'Bees, wasps and ants', zh: '膜翅目', is: 'Hymenoptera', by: 'family' },
-  { key: 'flies', en: 'Flies', zh: '雙翅目', is: 'Diptera', by: 'family' },
-  { key: 'crickets', en: 'Grasshoppers and crickets', zh: '直翅目', is: 'Orthoptera', by: 'family' },
-  { key: 'mantises', en: 'Mantises', zh: '螳螂', is: 'Mantodea', by: 'family' },
-  { key: 'insects', en: 'Other insects', zh: '其他昆蟲', is: 'Insecta', not: ['Lepidoptera', 'Odonata', 'Coleoptera', 'Hemiptera', 'Hymenoptera', 'Diptera', 'Orthoptera', 'Mantodea'], by: 'order' },
+  { key: 'insects', en: 'Other insects', zh: '其他昆蟲', is: 'Insecta', not: ['Papilionoidea', 'Odonata'], by: 'order' },
   { key: 'spiders', en: 'Spiders', zh: '蜘蛛', is: 'Araneae', by: 'family' },
   { key: 'crustaceans', en: 'Crabs, shrimps and kin', zh: '甲殼類', is: 'Crustacea', by: 'order' },
-  { key: 'molluscs', en: 'Snails and other molluscs', zh: '軟體動物', is: 'Mollusca', by: 'order' },
-  { key: 'others', en: 'All other animals', zh: '其他動物', is: 'Animalia', not: ['Aves', 'Mammalia', 'Anura', 'Caudata', 'Squamata', 'Testudines', 'Actinopterygii', 'Insecta', 'Araneae', 'Crustacea', 'Mollusca'], by: 'order' }
+  { key: 'molluscs', en: 'Snails and other molluscs', zh: '軟體動物', is: 'Mollusca', by: 'order' }
 ];
+/* Species left out in Taiwan: introduced, invasive, or escaped pets. Written as "Genus species,species; Genus species".
+   Mostly from TaiCOL (Catalogue of Life in Taiwan, December 2026: invasive, naturalized or captive), plus species that
+   iNaturalist marks as introduced and TaiCOL does not list as native, plus escaped pets that neither covers.
+   Delete a name to bring a species back, or add one to hide it. */
+const EXCLUDE = new Set(`
+Acarichthys heckelii; Acheta domesticus; Acipenser ruthenus,schrenckii; Acridotheres fuscus,javanicus,leucocephalus,tristis; Acusta despecta;
+Agapornis personatus,roseicollis; Aix sponsa; Aleurodicus dispersus; Aleurothrixus floccosus; Allomerus auropunctatus; Allopeas gracile; Amatitlania
+nigrofasciata; Ambigolimax valentianus; Amphibalanus amphitrite,reticulatus; Amphilophus citrinellus,labiatus,trimaculatus; Amphithrax armatus;
+Anadeninus parvipenis; Andinoacara rivulatus; Anolis sagrei; Anoplolepis gracilipes; Apis mellifera; Aplonis panayensis; Ara ararauna; Aratinga
+solstitialis; Arion distinctus; Ariophanta exilis; Artema atlanta; Astronotus ocellatus; Ataenius picinus; Atractosteus spatula; Atrina pectinata;
+Aulacaspis yasumatsui; Babylonia areolata,zeylanica; Bactrocera dorsalis; Balanus trigonus; Barbonymus gonionotus,schwanefeldii; Bemisia argentifolii;
+Bradybaena similaris; Brontispa longissima; Bubalus bubalis; Cacatua alba,ducorpsii,galerita; Cairina moschata; Canis familiaris; Capra hircus;
+Carassius cuvieri; Carettochelys insculpta; Chamaeleo calyptratus; Chanda ranga; Channa argus,micropeltes,striata; Cherax quadricarinatus; Chitala
+ornata; Chloebia gouldiae; Chloropsis hardwickii; Chrysemys picta; Chrysolophus pictus; Cichla ocellaris,piquiti; Clarias batrachus,gariepinus;
+Columba livia; Copsychus malabaricus; Coptodon rendalli,zillii; Coptotermes gestroi; Corythucha marmorata; Crithagra mozambica; Crossopriza lyoni;
+Cryptolaemus montrouzieri; Ctenopharyngodon idella; Cygnus atratus; Cyprinus rubrofuscus; Dermogenys siamensis; Deroceras laeve,reticulatum;
+Diaphorina citri; Discophora sondaica; Disymphia molitorella; Dryocosmus kuriphilus; Eclectus polychloros; Eleutherodactylus planirostris; Emydura
+subglobosa; Epalzeorhynchos frenatum; Erionota torus; Estrilda astrild,melpoda; Euodice malabarica; Euplectes afer; Euthalia phemius; Eutropis
+multifasciata; Faunis eumeus; Fejervarya cancrivora; Felis catus; Gambusia affinis; Gekko gecko,monarchus; Geokichla dohertyi; Geopelia
+cuneata,striata; Geophagus brasiliensis; Graptemys ouachitensis,pseudogeographica; Gulella bicolor; Haliotis diversicolor; Hawaiia minuscula;
+Hemidactylus brookii,frenatus; Herichthys cyanoguttatus; Heteropsylla cubana; Heterotilapia buettikoferi; Hypophthalmichthys molitrix; Hypsibarbus
+pierrei; Icerya purchasi; Ictalurus punctatus; Idioscopus nitidulus; Iguana iguana; Jadera haematoloma; Kaloula pulchra; Kerria lacca; Kinosternon
+hippocrepis; Laevicaulis alte,haroldi; Lamprotornis caudatus,regius,superbus; Leistes superciliaris; Lepisosteus osseus,platostomus,platyrhincus;
+Leptoglossus occidentalis; Limnoperna fortunei; Lissachatina fulica,immaculata; Lissorhoptrus oryzophilus; Litchiomyia chinensis; Lithobates
+catesbeianus; Lonchura maja; Lophura nycthemera; Lycodon capucinus; Macrobrachium rosenbergii; Macrochelys temminckii; Mayaheros urophthalmus;
+Meghimatium bilineatum,fruhstorferi,pictum; Meleagris gallopavo; Melopsittacus undulatus; Meretrix lyrata; Micropterus nigricans; Myiopsitta monachus;
+Mytilopsis sallei; Novius cardinalis; Nymphicus hollandicus; Odontomachus troglodytes; Olla v-nigrum; Oncorhynchus mykiss; Ophraella communa;
+Oreochromis aureus,mossambicus,niloticus; Oryctolagus cuniculus; Osphronemus goramy; Osteoglossum bicirrhosum; Oxyeleotris marmorata; Padda oryzivora;
+Pangasius sanitwongsei; Parabuteo unicinctus; Parachromis managuensis; Paracoccus marginatus; Parmarion martensi; Paroaria coronata; Paropsis
+atomaria; Passer domesticus; Pavo cristatus; Pelecanus onocrotalus; Periplaneta americana; Perna viridis; Pheidole megacephala; Phoenicopterus roseus;
+Phractocephalus hemioliopterus; Physella acuta; Physignathus cocincinus; Physocyclus globosus; Piaractus brachypomus; Ploceus cucullatus; Podocnemis
+unifilis; Poecilia latipinna,reticulata,velifera; Pogona vitticeps; Polypedates megacephalus; Pomacea canaliculata,scalaris; Procambarus
+clarkii,virginalis; Procontarinia robusta; Pseudemys concinna,nelsoni; Pseudophacopteron tuberculatum; Psittacula eupatria,krameri; Psittacus
+erithacus; Pterophyllum scalare; Pterorhinus chinensis,sannio; Pycnonotus jocosus; Pyrrhura molinae; Quadrastichus erythrinae; Rhabdoscelus similis;
+Rhinella marina; Rhipiphorothrips cruentatus; Rubricatochromis bimaculatus; Sagra femorata; Salvator merianae; Sarasinula plebeia; Sarotherodon
+melanotheron; Sayamia germaini; Sciaenops ocellatus; Sciurus vulgaris; Serinus canaria; Sicalis flaveola; Smeringopus pallidus; Solenopsis
+geminata,invicta; Sparus aurata; Spodoptera frugiperda; Sternotherus carinatus,odoratus; Stizoptera bichenovii; Sturnia malabarica,pagodarum; Subulina
+octona; Symbrenthia lilaea; Systomus rubripinnis; Tanychlamys hippocastaneum; Tapinoma melanocephalum; Tenebrio molitor; Tessaratoma papillosa;
+Thabena brunnifrons; Thaumastopeus shangaicus; Threskiornis aethiopicus; Trachemys scripta,venusta; Trachymela sloanei; Trichoglossus haematodus;
+Trichomyrmex destructor; Trichopodus trichopterus; Trogoderma anthrenoides; Urocaridella antonbruunii; Urocissa erythroryncha; Vespa bicolor; Vidua
+interjecta; Vieja melanurus; Xenostrobus securis; Xiphophorus hellerii,maculatus,variatus; Xyphon reticulatum; Zacco platypus; Zonitoides nitidus;
+Zophobas atratus
+`.trim().split(/;\s*/).flatMap(g => { const genus = g.trim().split(/\s+/)[0]; return g.trim().slice(genus.length).split(',').map(x => genus + ' ' + x.trim()); }));
 const G = Object.fromEntries(GROUPS.map(g => [g.key, g]));
 const MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
 const API = 'https://api.inaturalist.org/v1/';
@@ -105,12 +141,12 @@ async function api(path, params = {}, opt = {}) {
   const url = API + path + (q ? '?' + q : '');
   if (opt.keep) {
     if (mem.has(url)) return mem.get(url);
-    const c = await store.get('api:' + url);
+    const c = await store.get('api3:' + url);
     if (c && Date.now() - c.t < opt.keep) { mem.set(url, c.v); return c.v; }
     if (mem.has(url)) return mem.get(url);
   }
   const p = new Promise((ok, fail) => { const j = { url, ok, fail }; opt.first ? queue.unshift(j) : queue.push(j); pump(); })
-    .then(v => { const s = opt.slim ? opt.slim(v) : v; if (opt.keep) store.set('api:' + url, { t: Date.now(), v: s }); return s; });
+    .then(v => { const s = opt.slim ? opt.slim(v) : v; if (opt.keep) store.set('api3:' + url, { t: Date.now(), v: s }); return s; });
   if (opt.keep) { mem.set(url, p); p.catch(() => mem.delete(url)); }
   return p;
 }
@@ -124,20 +160,24 @@ let TW = null;                // Map species id -> number of research-grade reco
 let twError = null, ready = false;
 let memo = {};                // derived data, dropped whenever the data changes
 
-const slimTaxon = t => ({
-  id: t.id, n: t.name, r: t.rank, p: t.parent_id,
-  zh: t.preferred_common_name && t.preferred_common_name !== t.english_common_name ? t.preferred_common_name : '',
-  en: t.english_common_name || '',
-  ph: t.default_photo?.medium_url || t.default_photo?.square_url || '', at: t.default_photo?.attribution || '',
-  em: t.preferred_establishment_means || t.establishment_means?.establishment_means || '',
-  anc: t.ancestor_ids || []
-});
+const CJK = /[\u3400-\u9fff]/;
+const slimTaxon = t => {
+  const a = t.preferred_common_name || '', b = t.english_common_name || '';
+  return {
+    id: t.id, n: t.name, r: t.rank, p: t.parent_id,
+    zh: CJK.test(a) ? a : '', en: CJK.test(b) ? '' : b || (CJK.test(a) ? '' : a),
+    ne: !b || CJK.test(b),   // iNaturalist put the Chinese name in the English field, so ask again later
+    ph: t.default_photo?.medium_url || t.default_photo?.square_url || '', at: t.default_photo?.attribution || '',
+    em: t.preferred_establishment_means || t.establishment_means?.establishment_means || '',
+    anc: t.ancestor_ids || []
+  };
+};
 const learn = t => { TAX.set(t.id, t); if (!TREE.has(t.id)) TREE.set(t.id, { n: t.n, r: t.r, p: t.p || t.anc[t.anc.length - 2] }); return t; };
 function slimObs(o) {
   const loc = o.location ? o.location.split(',').map(Number) : [null, null];
   return {
     i: o.id, t: o.taxon.id, g: { research: 2, needs_id: 1 }[o.quality_grade] || 0, d: o.observed_on || '',
-    la: loc[0], ln: loc[1], tw: (o.place_ids || []).includes(CONFIG.placeId), ob: !!o.obscured,
+    la: loc[0], ln: loc[1], tw: (o.place_ids || []).includes(CONFIG.placeId), ob: !!o.obscured, x: !!o.taxon.introduced,
     p: o.photos?.[0]?.url || '', pl: o.place_guess || ''
   };
 }
@@ -147,11 +187,13 @@ const rankAbove = (id, rank) => chain(id).find(x => TREE.get(x).r === rank);
 function groupOf(id) {
   const c = memo.group ||= new Map();
   if (!c.has(id)) {
-    const names = new Set(chain(id).map(x => TREE.get(x).n));
-    c.set(id, GROUPS.find(g => names.has(g.is) && !(g.not || []).some(n => names.has(n)))?.key || 'others');
+    const names = new Set([...chain(id), ...(TAX.get(id)?.anc || [])].map(x => TREE.get(x)?.n));
+    c.set(id, GROUPS.find(g => names.has(g.is) && !(g.not || []).some(n => names.has(n)))?.key || '');
   }
   return c.get(id);
 }
+/* introduced animals, escaped pets, and animals outside the groups above */
+const hidden = o => { const s = speciesOf(o.t); return !groupOf(o.t) || (o.tw ? EXCLUDE.has(TREE.get(s)?.n) : o.x); };
 /* one entry per species, for 'world' or 'tw' */
 function lifers(region) {
   const m = memo.lifers ||= {};
@@ -160,7 +202,7 @@ function lifers(region) {
   for (const o of OBS) {
     if (region === 'tw' && !o.tw) continue;
     const s = speciesOf(o.t), into = s ? sp : higher, id = s || o.t;
-    if (id === HUMAN) continue;
+    if (id === HUMAN || hidden(o)) continue;
     let e = into.get(id); if (!e) into.set(id, e = { id, obs: [], best: 0 });
     e.obs.push(o); e.best = Math.max(e.best, o.g);
   }
@@ -181,7 +223,7 @@ function twList(key) {
 }
 const idByName = name => { const m = memo.names ||= new Map(); if (!m.size) for (const [id, t] of TREE) if (!m.has(t.n)) m.set(t.n, id); return m.get(name); };
 const groupQuery = key => {
-  const g = G[key]; if (!g) return { taxon_id: 1 };
+  const g = G[key]; if (!g) return { taxon_id: GROUPS.map(g => idByName(g.is)).filter(Boolean).join(',') };
   return { taxon_id: idByName(g.is), without_taxon_id: (g.not || []).map(idByName).filter(Boolean).join(',') };
 };
 const names = id => {
@@ -207,25 +249,38 @@ async function loadTree() {
   const r = await api('observations/taxonomy', { user_login: CONFIG.user, taxon_id: 1 });
   for (const t of r.results) if (t.name) TREE.set(t.id, { n: t.name, r: t.rank, p: t.parent_id });
 }
+const asked = new Set();
 /* common names and photos for a list of taxa, 30 at a time */
 async function needTaxa(ids, first) {
-  const miss = [...new Set(ids)].filter(id => id && !TAX.has(id));
+  const miss = [...new Set(ids)].filter(id => id && !TAX.has(id) && !asked.has(id));
+  miss.forEach(id => asked.add(id));
   for (let i = 0; i < miss.length; i += 30) {
     const list = await api('taxa/' + miss.slice(i, i + 30).join(','), NAMES, { keep: 60 * DAY, first, slim: r => r.results.map(slimTaxon) });
     list.forEach(learn);
   }
   return miss.length;
 }
+async function needEnglish(ids, first) {
+  const miss = [...new Set(ids)].filter(id => TAX.get(id)?.ne);
+  miss.forEach(id => { TAX.get(id).ne = false; });
+  for (let i = 0; i < miss.length; i += 30) {
+    const list = await api('taxa/' + miss.slice(i, i + 30).join(','), { locale: 'en' }, { keep: 60 * DAY, first, slim: r => r.results.map(t => [t.id, t.preferred_common_name || t.english_common_name || '']) });
+    for (const [id, en] of list) if (en && !CJK.test(en)) TAX.get(id).en = en;
+  }
+  return miss.length;
+}
+/* fill in names for species about to be shown, then redraw once */
+const fillNames = async (ids, draw) => { try { const a = await needTaxa(ids, true), b = await needEnglish(ids, true); if (a + b) draw(); } catch { /* scientific names stay */ } };
 async function save(t) {
-  await store.set('mine', { t, obs: OBS, tax: [...TAX.values()].filter(x => OBS.some(o => o.t === x.id) || lifers('world').sp.has(x.id)), tree: [...TREE] });
+  await store.set('mine3', { t, obs: OBS, tax: [...TAX.values()].filter(x => OBS.some(o => o.t === x.id) || lifers('world').sp.has(x.id)), tree: [...TREE] });
 }
 const changed = () => { memo = {}; };
 
 async function loadMine(force) {
-  const start = Date.now(), old = force ? null : await store.get('mine');
+  const start = Date.now(), old = force ? null : await store.get('mine3');
   if (old?.obs) {
     OBS = old.obs; old.tree.forEach(([k, v]) => TREE.set(k, v)); old.tax.forEach(learn);
-    changed(); ready = true; render(); synced(old.t);
+    changed(); ready = true; status(''); render(); synced(old.t);
     try {
       const fresh = await fetchObs({ updated_since: new Date(old.t - 6e5).toISOString() });
       const ids = new Set(fresh.map(o => o.i)), merged = OBS.filter(o => !ids.has(o.i)).concat(fresh);
@@ -242,7 +297,7 @@ async function loadMine(force) {
   ready = true; status(''); await save(start); synced(start); render();
 }
 /* species seen only as a subspecies have no names yet */
-const nameMine = () => needTaxa([...lifers('world').sp.keys()]);
+const nameMine = async () => { const ids = [...lifers('world').sp.keys()]; await needTaxa(ids); try { await needEnglish(ids); } catch { /* optional */ } };
 const synced = t => { $('#syncInfo').textContent = `Checked with iNaturalist ${new Date(t).toLocaleString('en-GB', { dateStyle: 'medium', timeStyle: 'short' })}`; };
 
 async function loadTaiwan() {
@@ -253,14 +308,14 @@ async function loadTaiwan() {
   try { rows = await ask(1); }
   catch {   // too big for one answer: ask by class, insects by order
     rows = [];
-    try { for (const id of [3, 20978, 26036, 40151, 47178, 47157, 47792, 47208, 47744, 47201, 47822, 47651, 48112, 47119, 47115, 85493]) rows.push(...await ask(id)); }
+    try { for (const id of [3, 20978, 26036, 40151, 47178, 47157, 47792, 47208, 47744, 47201, 47822, 47651, 48112, 47118, 47115, 85493]) rows.push(...await ask(id)); }
     catch (e) { twError = e.message; }
   }
   if (!rows.length) { twError ||= 'iNaturalist sent an empty list.'; render(); return; }
   TW = new Map();
   for (const [id, n, r, p, c] of rows) {
     if (!TREE.has(id)) TREE.set(id, { n, r, p });
-    if (r === 'species' && id !== HUMAN) TW.set(id, c);
+    if (r === 'species' && id !== HUMAN && !EXCLUDE.has(n)) TW.set(id, c);
   }
   changed(); render();
 }
@@ -270,6 +325,7 @@ let region = local.get('region', 'world');
 const regionSwitch = () => `<div class="seg" role="group" aria-label="Region">
   <button type="button" data-act="region" data-v="world" aria-pressed="${region === 'world'}">Worldwide</button>
   <button type="button" data-act="region" data-v="tw" aria-pressed="${region === 'tw'}">Taiwan only</button></div>`;
+const NEED = '<i class="cell n" role="img" aria-label="Some records need an ID" title="Some records need an ID"></i>';
 const img = (url, alt, s = 'medium') => safeUrl(url) ? `<img loading="lazy" src="${esc(size(url, s))}" alt="${esc(alt)}">` : '<div class="noimg">No photo</div>';
 const groupOptions = (sel, all) => (all ? `<option value="">${all}</option>` : '') + GROUPS.map(g => `<option value="${g.key}"${g.key === sel ? ' selected' : ''}>${g.zh} ${g.en}</option>`).join('');
 const card = (e, cls = '') => `<button type="button" class="card ${cls}" data-act="open" data-id="${e.id}">${img(e.photo, names(e.id).main)}
@@ -308,19 +364,19 @@ function viewCollection() {
     let strip = '';
     if (list.length) {
       const st = list.map(x => ({ id: x.id, m: mark(x.id) })), R = st.filter(x => x.m === 'r').length, N = st.filter(x => x.m === 'n').length, T = list.length;
-      if (T <= 900) {
+      if (T <= 1300) {
         const key = x => { const o = rankAbove(x.id, 'order'), f = rankAbove(x.id, 'family'); return `${TREE.get(o)?.n || '~'}|${TREE.get(f)?.n || '~'}|${TREE.get(x.id).n}`; };
         const tip = T <= 150;
         strip = `<div class="cells${tip ? '' : ' mid'}" aria-hidden="true">${st.map(x => [key(x), x]).sort((p, q) => p[0] < q[0] ? -1 : 1).map(([, x]) => `<i class="cell ${x.m === 'c' ? '' : x.m}"${tip ? ` title="${esc(names(x.id).main)}"` : ''}></i>`).join('')}</div>`;
       } else strip = `<div class="track" aria-hidden="true"><i class="r" style="width:${R / T * 100}%"></i><i class="n" style="width:${N / T * 100}%"></i></div>`;
-      strip += `<small class="num">${nf(R + N)} of ${nf(T)} species recorded in Taiwan</small>`;
+      strip += `<small class="num">${nf(R)} of ${nf(T)} species in Taiwan</small>`;
     }
     return `<a class="row" href="#group/${g.key}"><h3>${g.zh}<span>${g.en}</span></h3>
-      <div class="count num"><strong>${nf(a)}</strong>${b ? `<br><span>${nf(b)} need ID</span>` : ''}</div><div>${strip}</div></a>`;
+      <div class="count num"><strong>${nf(a)}</strong>${b ? NEED : ''}</div><div>${strip}</div></a>`;
   }).join('');
-  return `<div class="intro"><div><h1>${esc(CONFIG.user)} has ${plural(r.length, 'confirmed lifer')}${region === 'tw' ? ' in Taiwan' : ''}${n.length ? `, and ${nf(n.length)} more waiting for an ID` : ''}</h1></div>${regionSwitch()}</div>
+  return `<div class="intro"><div><h1>${esc(CONFIG.user)} has ${plural(r.length, 'confirmed lifer')}${region === 'tw' ? ' in Taiwan' : ''}</h1></div>${regionSwitch()}</div>
     ${newest.length ? `<section class="new"><h2>Newest species</h2><div class="newrow">${newest.map(e => card(e, e.best === 1 ? 'n' : '')).join('')}</div></section>` : `<p class="empty">No animal observations ${region === 'tw' ? 'in Taiwan ' : ''}yet.</p>`}
-    <ul class="legend"><li><i class="cell r"></i>Research grade</li><li><i class="cell n"></i>Needs ID</li><li><i class="cell"></i>Not recorded by you yet</li><li>Each square is one species recorded in Taiwan.</li></ul>
+    <ul class="legend"><li><i class="cell r"></i>Research grade</li><li><i class="cell n"></i>Needs ID</li><li><i class="cell"></i>Not recorded by you yet</li><li>Each square is one native species recorded in Taiwan.</li></ul>
     ${TW ? '' : twError ? `<p class="empty">The Taiwan species list did not load. ${esc(twError)} <button type="button" class="link" data-act="retryTw">Try again</button></p>` : '<p class="empty">Loading the Taiwan species list. This can take a moment the first time.</p>'}
     <div class="album">${rows}</div>`;
 }
@@ -329,7 +385,7 @@ const split = {};
 function viewGroup(key) {
   const g = G[key]; if (!g) return viewCollection();
   const by = split[key] || g.by, { sp, higher } = lifers(region);
-  const mine = [...sp.values()].filter(e => e.group === key), r = mine.filter(e => e.best === 2), n = mine.filter(e => e.best === 1), c = mine.filter(e => !e.best);
+  const mine = [...sp.values()].filter(e => e.group === key), r = mine.filter(e => e.best === 2), n = mine.filter(e => e.best === 1);
   const up = [...higher.values()].filter(e => e.group === key && e.best);
   const bucket = list => {
     const m = new Map();
@@ -340,17 +396,16 @@ function viewGroup(key) {
   const order = l => l.sort((a, b) => (TREE.get(a.id)?.n || '') < (TREE.get(b.id)?.n || '') ? -1 : 1);
   const R = bucket(r), N = new Map(bucket(n)), idx = new Map(R.map(([id, l]) => [id, [l.length, 0]]));
   for (const [id, l] of N) idx.set(id, [idx.get(id)?.[0] || 0, l.length]);
-  needTaxa([...idx.keys()], true).then(k => k && refresh()).catch(() => {});
+  fillNames([...idx.keys()], refresh);
   return `<a class="back" href="#collection">Back to all groups</a>
-    <div class="intro"><h1>${g.zh} ${g.en}: ${nf(r.length)} confirmed${n.length ? `, ${nf(n.length)} need ID` : ''}</h1>${regionSwitch()}</div>
+    <div class="intro"><h1>${g.zh} ${g.en}: ${nf(r.length)} confirmed${n.length || up.length ? ' ' + NEED : ''}</h1>${regionSwitch()}</div>
     <div class="group"><aside class="idx"><div class="seg" role="group" aria-label="Break down by">${['order', 'family', 'genus'].map(k => `<button type="button" data-act="split" data-g="${key}" data-v="${k}" aria-pressed="${k === by}">${k[0].toUpperCase() + k.slice(1)}</button>`).join('')}</div>
-      <ul>${[...idx].map(([id, [a, b]]) => `<li><a href="#" data-act="jump" data-to="${a ? 'r' : 'n'}${id}"><span>${title(id)}</span><b class="num">${a}${b ? `<em title="need ID">+${b}</em>` : ''}</b></a></li>`).join('')}</ul></aside>
+      <ul>${[...idx].map(([id, [a, b]]) => `<li><a href="#" data-act="jump" data-to="${a ? 'r' : 'n'}${id}"><span>${title(id)}</span><b class="num">${a || ''}${b ? NEED : ''}</b></a></li>`).join('')}</ul></aside>
     <div>
       ${R.map(([id, l]) => `<section class="sec" id="s-r${id}"><h3>${title(id)} <span class="num">${l.length}</span></h3><div class="grid">${order(l).map(e => card(e)).join('')}</div></section>`).join('') || `<p class="empty">No research-grade ${g.en.toLowerCase()} yet${region === 'tw' ? ' in Taiwan' : ''}. <a href="#taiwan/${key}">See which ones live in Taiwan</a>.</p>`}
-      ${n.length || up.length ? `<section class="pending"><h2>Still need an ID</h2><p>These are not research grade yet, so they are not in the confirmed count. A clearer photo or another person's agreement on iNaturalist moves them up.</p>
-        ${[...N].map(([id, l]) => `<div class="sec" id="s-n${id}"><h3>${title(id)} <span class="num">${l.length}</span></h3><div class="grid">${order(l).map(e => card(e, 'n')).join('')}</div></div>`).join('')}
-        ${up.length ? `<div class="sec"><h3>Not identified to species <span class="num">${up.length}</span></h3><div class="grid">${order(up).map(e => card(e, 'n')).join('')}</div></div>` : ''}</section>` : ''}
-      ${c.length ? `<details class="pending"><summary>${plural(c.length, 'species', 'species')} recorded only as casual</summary><p>Casual records are captive animals or lack a date, place or photo. They are not counted.</p><div class="grid">${order(c).map(e => card(e)).join('')}</div></details>` : ''}
+      ${n.length || up.length ? `<section class="pending"><h2>${NEED} Need ID</h2><p>Not research grade on iNaturalist, so not in the confirmed count.</p>
+        ${[...N].map(([id, l]) => `<div class="sec" id="s-n${id}"><h3>${title(id)}</h3><div class="grid">${order(l).map(e => card(e, 'n')).join('')}</div></div>`).join('')}
+        ${up.length ? `<div class="sec"><h3>Not identified to species</h3><div class="grid">${order(up).map(e => card(e, 'n')).join('')}</div></div>` : ''}</section>` : ''}
     </div></div>`;
 }
 
@@ -373,7 +428,7 @@ function drawMap(fit) {
       return L.divIcon({ className: '', iconSize: [d, d], html: `<div class="clu" style="width:${d}px;height:${d}px;background:conic-gradient(var(--blue) ${share}%,var(--eye) 0)"><b class="num">${nf(kids.length)}</b></div>` });
     }
   });
-  const pts = OBS.filter(o => o.la != null && o.g && (region === 'world' || o.tw) && (o.g === 2 ? mapState.r : mapState.n) && (!mapState.group || groupOf(o.t) === mapState.group));
+  const pts = OBS.filter(o => o.la != null && o.g && !hidden(o) && (region === 'world' || o.tw) && (o.g === 2 ? mapState.r : mapState.n) && (!mapState.group || groupOf(o.t) === mapState.group));
   cluster.addLayers(pts.map(o => { const m = L.marker([o.la, o.ln], { icon: pin(o.g), alt: names(speciesOf(o.t) || o.t).main, keyboard: true }); m.o = o; return m; }));
   cluster.on('click', ev => {
     const o = ev.layer.o, id = speciesOf(o.t) || o.t;
@@ -400,24 +455,9 @@ function countyAt(la, ln) {
   }
   return near;
 }
-/* Find the county's own iNaturalist place by comparing outlines, so no place numbers are guessed here. */
-async function countyPlace(c) {
-  const saved = local.get('places', {}); if (saved[c.zh]) return saved[c.zh];
-  const [la, ln] = c.pt, r = await api('places/nearby', { swlat: la - .01, swlng: ln - .01, nelat: la + .01, nelng: ln + .01, per_page: 20 }, { first: true });
-  const overlap = (a, b) => { const w = Math.min(a[2], b[2]) - Math.max(a[0], b[0]), h = Math.min(a[3], b[3]) - Math.max(a[1], b[1]); if (w <= 0 || h <= 0) return 0; const A = z => (z[2] - z[0]) * (z[3] - z[1]); return w * h / (A(a) + A(b) - w * h); };
-  let best = null;
-  for (const p of r.results?.standard || []) {
-    const pts = p.bounding_box_geojson?.coordinates?.flat(1); if (!pts?.length || p.id === CONFIG.placeId) continue;
-    const xs = pts.map(q => q[0]), ys = pts.map(q => q[1]), box = [Math.min(...xs), Math.min(...ys), Math.max(...xs), Math.max(...ys)];
-    const s = Math.max(overlap(box, c.box), overlap(box, c.full));
-    if (s > .55 && (!best || s > best.s)) best = { s, id: p.id };
-  }
-  if (!best) return null;
-  local.set('places', { ...saved, [c.zh]: best.id }); return best.id;
-}
-
 /* ---------- nearby notes ---------- */
 const near = { group: '', season: true, county: '', spot: null, km: CONFIG.radiusKm, list: null, shown: 12, msg: '', ...local.get('near', {}), list: null, msg: '' };
+if (!G[near.group]) near.group = '';
 const keepNear = () => local.set('near', { group: near.group, season: near.season, county: near.county, spot: near.spot, km: near.km });
 let notes = local.get('notes', {});   // species id -> {a: 'seen' | 'no', where, n: names}
 const keepNotes = () => { local.set('notes', notes); badge(); };
@@ -426,7 +466,7 @@ function tidyNotes() { let k = 0; for (const id in notes) if (isMine(+id)) { del
 function badge() { const n = Object.values(notes).filter(x => x.a === 'seen').length, b = $('#todoBadge'); b.hidden = !n; b.textContent = n; b.title = `${n} to upload`; }
 const nearWhere = () => near.county || (near.spot ? `within ${near.km} km of the spot you picked` : '');
 function viewNearby() {
-  return `<div class="intro"><div><h1>Common animals you have not recorded</h1><p>Pick a county, or click a spot on the map. The list shows what other people often record there and you have not.</p></div></div>
+  return `<div class="intro"><div><h1>Common animals you have not recorded</h1><p>Pick a county, or click a spot on the map. The list shows native species other people often record there and you have not.</p></div></div>
     <div class="near"><div>
       <div class="bar"><label>County or city<select data-ch="county"><option value="">Use the map spot</option>${TW_COUNTIES.map(c => `<option value="${c.zh}"${c.zh === near.county ? ' selected' : ''}>${c.zh} ${c.en}</option>`).join('')}</select></label>
       <label>Around a map spot<select data-ch="km">${[1, 2, 5, 10, 20].map(k => `<option value="${k}"${k === near.km ? ' selected' : ''}>${k} km</option>`).join('')}</select></label></div>
@@ -454,12 +494,9 @@ let nearRun = 0;
 async function findNearby() {
   const run = ++nearRun; keepNear(); near.list = null; near.shown = 12; near.msg = 'Looking up what people record here.'; drawArea(true); drawNear();
   try {
-    let area; near.approx = false;
-    if (near.county) {
-      const c = TW_COUNTIES.find(x => x.zh === near.county), id = await countyPlace(c);
-      if (id) area = { place_id: id };
-      else { near.approx = true; area = { lat: c.pt[0], lng: c.pt[1], radius: Math.round(Math.max(c.box[2] - c.box[0], c.box[3] - c.box[1]) * 55) }; }
-    } else area = { lat: near.spot[0], lng: near.spot[1], radius: near.km };
+    const c = TW_COUNTIES.find(x => x.zh === near.county);
+    const area = c ? { place_id: c.id } : { lat: near.spot[0], lng: near.spot[1], radius: near.km };
+    if (!c && !countyAt(...near.spot)) area.introduced = 'false';   // outside Taiwan, rely on iNaturalist's own flag
     const gq = groupQuery(near.group);
     if (!gq.taxon_id) throw new Error('This group is not known yet. Wait for the Taiwan list to finish loading.');
     const m = thisMonth(), month = near.season ? [(m + 10) % 12 + 1, m, m % 12 + 1].join(',') : '';
@@ -467,7 +504,7 @@ async function findNearby() {
       { keep: 2 * DAY, first: true, slim: r => r.results.map(x => ({ c: x.count, t: slimTaxon(x.taxon) })) });
     if (run !== nearRun) return;
     r.forEach(x => learn(x.t));
-    near.list = r.filter(x => x.t.r === 'species' && x.t.id !== HUMAN && !mark(x.t.id)).map(x => ({ id: x.t.id, c: x.c })); near.msg = '';
+    near.list = r.filter(x => x.t.r === 'species' && x.t.id !== HUMAN && groupOf(x.t.id) && !(area.introduced ? false : EXCLUDE.has(x.t.n)) && !mark(x.t.id)).map(x => ({ id: x.t.id, c: x.c })); near.msg = '';
   } catch (e) { if (run !== nearRun) return; near.msg = e.message; near.failed = true; }
   drawNear();
 }
@@ -476,7 +513,8 @@ function drawNear() {
   if (!near.county && !near.spot) { el.innerHTML = '<p class="empty">Choose a county or click the map to start.</p>'; return; }
   if (!near.list) { el.innerHTML = `<p class="empty">${esc(near.msg)}${near.failed ? ' <button type="button" class="link" data-act="retryNear">Try again</button>' : ''}</p>`; near.failed = false; return; }
   const open = near.list.filter(x => !notes[x.id]);
-  el.innerHTML = (near.approx ? '<p class="empty">iNaturalist has no matching outline for this county, so this uses a circle around its centre.</p>' : '') + (open.length ? `<ul class="ask">${open.slice(0, near.shown).map(x => `<li>${img(TAX.get(x.id)?.ph, '', 'small')}<div>
+  fillNames(open.slice(0, near.shown).map(x => x.id), drawNear);
+  el.innerHTML = (open.length ? `<ul class="ask">${open.slice(0, near.shown).map(x => `<li>${img(TAX.get(x.id)?.ph, '', 'small')}<div>
       <h3>Have you seen ${esc(names(x.id).main)}?</h3><p>${names(x.id).en && names(x.id).en !== names(x.id).main ? esc(names(x.id).en) + ', ' : ''}<i class="sci">${esc(names(x.id).sci)}</i></p>
       <p class="num">${plural(x.c, 'record')} ${near.county ? 'in ' + near.county : 'here'}${near.season ? ' at this time of year' : ''}</p>
       <div class="do"><button type="button" class="btn" data-act="note" data-a="seen" data-id="${x.id}">Yes, I have</button><button type="button" class="btn quiet" data-act="note" data-a="no" data-id="${x.id}">Not yet</button><button type="button" class="link" data-act="open" data-id="${x.id}">Where and when</button></div></div></li>`).join('')}</ul>
@@ -493,6 +531,7 @@ function drawTodo() {
 
 /* ---------- Taiwan checklist ---------- */
 const tw = { group: 'frogs', show: 'missing', sort: 'month', month: thisMonth(), shown: 40, ...local.get('tw', {}) , month: thisMonth(), shown: 40 };
+if (!G[tw.group]) tw.group = 'frogs';
 const twInfo = {};   // group -> {months: Map, state}
 async function loadGroup(key) {
   if (twInfo[key]) return; const info = twInfo[key] = { months: null };
@@ -503,11 +542,12 @@ async function loadGroup(key) {
     info.months = new Map();
     for (const [m, l] of months) for (const [id, c] of l) { let a = info.months.get(id); if (!a) info.months.set(id, a = Array(12).fill(0)); a[m - 1] = c; }
     refresh();
-    const pages = Math.min(8, Math.ceil(twList(key).length / 500));
+    const n = twList(key).length, pages = n > 1000 ? 0 : Math.ceil(n / 500) + 1;   // big groups: names load row by row instead
     for (let page = 1; page <= pages; page++) {
       const r = await api('observations/species_counts', { ...q, hrank: 'species', per_page: 500, page, ...NAMES }, { keep: 14 * DAY, first: page === 1, slim: r => r.results.map(x => slimTaxon(x.taxon)) });
-      r.forEach(learn); refresh();
+      r.forEach(learn); refresh(); if (r.length < 400) break;
     }
+    info.done = true; refresh();
   } catch (e) { delete twInfo[key]; status(`Names and seasons for this group did not load. ${esc(e.message)}`, true); }
 }
 function viewTaiwan(key) {
@@ -516,19 +556,20 @@ function viewTaiwan(key) {
   local.set('tw', { group: tw.group, show: tw.show, sort: tw.sort });
   loadGroup(tw.group);
   const g = G[tw.group], all = twList(tw.group), info = twInfo[tw.group] || {}, inMonth = id => info.months?.get(id)?.[tw.month - 1] || 0;
-  const have = all.filter(x => isMine(x.id));
+  const have = all.filter(x => mark(x.id) === 'r');
   const show = all.filter(x => tw.show === 'all' || (tw.show === 'missing') !== isMine(x.id));
   const fam = x => TREE.get(rankAbove(x.id, 'family'))?.n || '~';
   show.sort(tw.sort === 'month' ? (a, b) => inMonth(b.id) - inMonth(a.id) || b.c - a.c : tw.sort === 'family' ? (a, b) => (fam(a) + TREE.get(a.id).n < fam(b) + TREE.get(b.id).n ? -1 : 1) : (a, b) => b.c - a.c);
   const M = MONTHS[tw.month - 1];
-  return `<div class="intro"><div><h1>${g.zh} ${g.en}: you have ${nf(have.length)} of ${nf(all.length)}</h1><p>${nf(all.length)} species have research-grade records in Taiwan on iNaturalist. That can differ from an official checklist, because it leaves out species nobody has uploaded and includes introduced ones and rare visitors.</p></div></div>
+  if (info.done) fillNames(show.slice(0, tw.shown).map(x => x.id), refresh);
+  return `<div class="intro"><div><h1>${g.zh} ${g.en}: you have ${nf(have.length)} of ${nf(all.length)}</h1><p>These are the species with research-grade records in Taiwan on iNaturalist. Introduced and invasive species and escaped pets are left out, mainly following TaiCOL (臺灣物種名錄).</p></div></div>
     <div class="bar"><label>Group<select data-ch="twGroup">${groupOptions(tw.group)}</select></label>
       <label>Show<select data-ch="twShow">${[['missing', 'Not recorded by you'], ['have', 'Recorded by you'], ['all', 'All species']].map(([v, t]) => `<option value="${v}"${v === tw.show ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       <label>Sort by<select data-ch="twSort">${[['month', 'Most seen in a month'], ['total', 'Most recorded overall'], ['family', 'Family']].map(([v, t]) => `<option value="${v}"${v === tw.sort ? ' selected' : ''}>${t}</option>`).join('')}</select></label>
       ${tw.sort === 'month' ? `<label>Month<select data-ch="twMonth">${MONTHS.map((m, i) => `<option value="${i + 1}"${i + 1 === tw.month ? ' selected' : ''}>${m}</option>`).join('')}</select></label>` : ''}</div>
     ${show.length ? `<ul class="check">${show.slice(0, tw.shown).map(x => {
       const n = names(x.id), k = mark(x.id), m = info.months && (info.months.get(x.id) || Array(12).fill(0)), em = TAX.get(x.id)?.em;
-      return `<li>${img(TAX.get(x.id)?.ph, '', 'small')}<div><h3>${esc(n.main)}${k === 'r' ? '<span class="tag r">Research grade</span>' : k === 'n' ? '<span class="tag n">Needs ID</span>' : ''}${em === 'endemic' ? '<span class="tag">Endemic</span>' : em === 'introduced' ? '<span class="tag">Introduced</span>' : ''}</h3>
+      return `<li>${img(TAX.get(x.id)?.ph, '', 'small')}<div><h3>${esc(n.main)}${k === 'r' ? '<span class="tag r">Research grade</span>' : k === 'n' ? '<span class="tag n">Needs ID</span>' : ''}${em === 'endemic' ? '<span class="tag">Endemic</span>' : ''}</h3>
         <span>${n.en && n.en !== n.main ? esc(n.en) + ', ' : ''}<i class="sci">${esc(n.sci)}</i></span></div>
         <div>${m ? monthBars(m) + `<p class="peak">${peak(m)}</p>` : '<p class="peak">Loading seasons</p>'}</div>
         <div><p class="num">${tw.sort === 'month' && m ? `${plural(inMonth(x.id), 'record')} in ${M}<br>` : ''}${nf(x.c)} in total</p><button type="button" class="link" data-act="open" data-id="${x.id}">Where people see it</button></div></li>`;
@@ -548,22 +589,23 @@ async function openSpecies(id) {
     <div id="sheetTw"><p class="note">Loading sightings in Taiwan.</p></div>
     <p><a href="${INAT}taxa/${id}" target="_blank" rel="noopener">${isSpecies ? 'Species' : 'Taxon'} page on iNaturalist</a></p></div>`;
   if (!d.open) d.showModal(); d.scrollTop = 0;
+  if (t?.ne) fillNames([id], () => { if (sheetId === id) openSpecies(id); });
   try {
     const base = { taxon_id: id, place_id: CONFIG.placeId, quality_grade: 'research' };
     const [h, r] = await Promise.all([
       api('observations/histogram', { ...base, interval: 'month_of_year' }, { keep: 7 * DAY, first: true, slim: r => Array.from({ length: 12 }, (_, i) => r.results.month_of_year[i + 1] || 0) }),
-      api('observations', { ...base, per_page: 200, order_by: 'observed_on', order: 'desc', ...NAMES }, { keep: DAY, first: true, slim: r => ({ total: r.total_results, list: r.results.map(o => ({ i: o.id, d: o.observed_on || '', ob: !!o.obscured, la: o.location ? +o.location.split(',')[0] : null, ln: o.location ? +o.location.split(',')[1] : null, pl: o.place_guess || '' })) }) })]);
+      api('observations', { ...base, per_page: 200, order_by: 'observed_on', order: 'desc', ...NAMES }, { keep: DAY, first: true, slim: r => ({ total: r.total_results, list: r.results.map(o => ({ i: o.id, d: o.observed_on || '', ob: !!o.obscured, c: TW_COUNTIES.find(c => (o.place_ids || []).includes(c.id))?.zh || '', la: o.location ? +o.location.split(',')[0] : null, ln: o.location ? +o.location.split(',')[1] : null, pl: o.place_guess || '' })) }) })]);
     if (sheetId !== id || !d.open) return;
     const el = $('#sheetTw');
     if (!r.total) { el.innerHTML = '<p class="note">No research-grade records in Taiwan on iNaturalist.</p>'; return; }
-    const pts = r.list.filter(o => o.la != null), open = pts.filter(o => !o.ob), cty = new Map();
-    for (const o of open) { const c = countyAt(o.la, o.ln)?.zh || '離岸 offshore'; cty.set(c, (cty.get(c) || 0) + 1); }
-    const top = [...cty].sort((a, b) => b[1] - a[1]).slice(0, 6), max = top[0]?.[1] || 1, hidden = pts.length - open.length;
+    const pts = r.list.filter(o => o.la != null), blurred = pts.filter(o => o.ob).length, cty = new Map();
+    for (const o of r.list) { const c = o.c || '其他 other'; cty.set(c, (cty.get(c) || 0) + 1); }
+    const top = [...cty].sort((a, b) => b[1] - a[1]).slice(0, 6), max = top[0]?.[1] || 1;
     el.innerHTML = `<section><h3>When people see it in Taiwan</h3>${monthBars(h, true)}<p class="note">${peak(h)}. Busy months also reflect when people go out looking.</p></section>
       <section style="margin-top:1.4rem"><h3>Where people see it</h3>${top.length ? `<ul class="cty num">${top.map(([c, k]) => `<li><span>${esc(c)}</span><i style="width:${k / max * 100}%"></i><b>${k}</b></li>`).join('')}</ul>` : ''}
-      <p class="note">${r.total > r.list.length ? `From the latest ${r.list.length} of ${nf(r.total)} records.` : `From ${plural(r.total, 'record')}.`}${hidden ? ` ${hidden === pts.length ? 'All' : nf(hidden)} of these have locations blurred by iNaturalist, usually to protect the animal, so they are drawn as hollow circles and left out of the county count.` : ''}</p>
+      <p class="note">${r.total > r.list.length ? `From the latest ${r.list.length} of ${nf(r.total)} records.` : `From ${plural(r.total, 'record')}.`}${blurred ? ` ${blurred === pts.length ? 'All' : nf(blurred)} of these have locations blurred by iNaturalist, usually to protect the animal. They are drawn as hollow circles, and only the county is reliable.` : ''}</p>
       <div class="map" id="sheetMap" style="margin-top:.8rem"></div></section>
-      <section style="margin-top:1.4rem"><h3>Latest sightings</h3><ul>${r.list.slice(0, 6).map(o => `<li><a href="${INAT}observations/${o.i}" target="_blank" rel="noopener">${fmtDate(o.d)}</a><span>${esc(o.pl)}</span></li>`).join('')}</ul></section>`;
+      <section style="margin-top:1.4rem"><h3>Latest sightings</h3><ul>${r.list.slice(0, 6).map(o => `<li><a href="${INAT}observations/${o.i}" target="_blank" rel="noopener">${fmtDate(o.d)}</a><span>${esc(o.ob && o.c ? o.c : o.pl)}</span></li>`).join('')}</ul></section>`;
     sheetMap = L.map($('#sheetMap'), { zoomSnap: .5, scrollWheelZoom: false }).fitBounds(TWBOX); tiles(sheetMap);
     pts.forEach(o => L.circleMarker([o.la, o.ln], { radius: o.ob ? 9 : 5, color: o.ob ? '#1d3f8a' : '#fff', weight: 1, dashArray: o.ob ? '2 3' : null, fillColor: '#1d3f8a', fillOpacity: o.ob ? 0 : .85 }).bindPopup(`${fmtDate(o.d)}<br>${esc(o.pl)}<br><a href="${INAT}observations/${o.i}" target="_blank" rel="noopener">Open on iNaturalist</a>`).addTo(sheetMap));
     if (pts.length) sheetMap.fitBounds(L.latLngBounds(pts.map(o => [o.la, o.ln])), { padding: [25, 25], maxZoom: 11, animate: false });

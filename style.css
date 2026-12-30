@@ -70,7 +70,8 @@ select,input[type=text]{background:var(--sheet);border:1px solid #8392b3;border-
 .row h3 span{display:block;font-weight:400;font-size:.98rem;color:var(--mute)}
 .count{line-height:1}
 .count strong{font-size:1.9rem;font-weight:800}
-.count span{display:inline-block;margin-top:.3rem;background:var(--eye-soft);border:1px dashed var(--eye-ink);border-radius:3px;padding:.12rem .35rem;font-size:.92rem;color:var(--eye-ink)}
+.count{display:flex;align-items:center;gap:.55rem}
+h1 .cell,h2 .cell{width:.62em;height:.62em}
 .cells{display:flex;flex-wrap:wrap;gap:3px;padding-top:.3rem}
 .cells.mid{gap:2px}.cells.mid .cell{width:8px;height:8px;border-radius:1px}
 .track{height:14px;border:1px solid #9fb0d0;background:var(--sheet);display:flex;margin-top:.3rem;border-radius:2px;overflow:hidden}
@@ -96,12 +97,12 @@ select,input[type=text]{background:var(--sheet);border:1px solid #8392b3;border-
 .idx li a{display:flex;justify-content:space-between;gap:.6rem;text-decoration:none;padding:.22rem .1rem;border-bottom:1px solid var(--line);color:var(--ink)}
 .idx li a:hover{color:var(--blue);text-decoration:underline}
 .idx li b{white-space:nowrap}
-.idx li em{font-style:normal;background:var(--eye);padding:0 .3rem;border-radius:2px;margin-left:.35rem;font-weight:400}
+.idx li b{display:inline-flex;align-items:center;gap:.4rem}
 .sec{margin-bottom:2rem;scroll-margin-top:1rem}
 .sec>h3{border-bottom:2px solid var(--blue);padding-bottom:.25rem;margin-bottom:.8rem;font-size:1.15rem}
 .sec>h3 span{font-weight:400;color:var(--mute)}
 .pending{margin-top:2.6rem;border-top:6px solid var(--eye);padding-top:1rem}
-.pending>p,.pending details p{color:var(--mute);margin:.25rem 0 1rem;max-width:62ch}
+.pending>p{color:var(--mute);margin:.25rem 0 1rem;max-width:62ch}
 .pending .sec>h3{border-color:var(--eye)}
 details>summary{cursor:pointer;color:var(--blue)}
 .back{display:inline-block;margin-bottom:.6rem}
@@ -173,7 +174,7 @@ input[type=checkbox]{width:1.1rem;height:1.1rem;accent-color:var(--blue);margin:
   .top{flex-direction:column;align-items:stretch;gap:0;padding-inline:0}
   .brand{padding:0 1rem .4rem}.top nav{padding-inline:.5rem}.top nav a{padding-inline:.7rem}
   .row{grid-template-columns:minmax(0,1fr) auto}.row>div:last-child{grid-column:1/-1}
-  .count{text-align:right}
+  .count{justify-content:flex-end}
   .grid{grid-template-columns:repeat(2,minmax(0,1fr))}
   .map{height:56vh}.near .map{height:300px}
 }
